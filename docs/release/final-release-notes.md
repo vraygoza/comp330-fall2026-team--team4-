@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | **Release Tag** | `a6-final-release` (to be created at the freeze) |
-| **Release Date** | 2026-11-23 (to be created at the freeze) |
+| **Release Date** | 2026-11-30 (to be created at the freeze) |
 | **Owner** | Khumoyun (Operations & Evidence Co-Lead) |
 | **Backup** | Mazen (Operations & Evidence Lead) |
 | **Reviewer** | Victoria (Team Lead) |
 | **Target Runtime** | Python 3.12 (ADR-0009) |
-| **Test Suite Status** | 93 passing tests on `main` (`python -m unittest discover -s tests -t .`) |
+| **Test Suite Status** | 112 tests in `tests/` on `main` (93 baseline tests + 19 T-30 tests in `tests/test_duplicate_updates.py`; 14 additional spike tests in `spikes/inv-01-lookup-storage/`) |
 
 ---
 
@@ -57,7 +57,7 @@ The following matrix records the exact disposition of all functional and non-fun
 | **NFR-3** | Zero secrets in repository | **Shipped** | Tokens loaded via `.env`; regex check enforced in `.github/workflows/ci.yml` |
 | **NFR-4** | Minimal PII & safe logging | **Shipped** | Lookup failures emit generic logs; no chat IDs or food names logged |
 | **NFR-5** | Zero service costs (free tiers) | **Shipped** | Zero paid services used |
-| **T-30 / CC-5** | Duplicate `update_id` protection | **Pending Freeze Review** | Implemented in PR #104 by Adiya with atomic SQLite storage. If merged before tag, active; if unmerged at freeze, marked deferred. |
+| **T-30 / CC-5** | Duplicate `update_id` protection | **Shipped (Merged)** | Merged on `main` in PR #104 (`6854497`) by Adiya with atomic `processed_updates` SQLite storage and 19 tests in `tests/test_duplicate_updates.py`; live Telegram retries remain untested until deployment (V-2 to V-4). |
 
 ---
 
@@ -65,7 +65,7 @@ The following matrix records the exact disposition of all functional and non-fun
 
 All software verification runs automatically in GitHub Actions CI on Python 3.12 (ADR-0009):
 
-- **Total Test Count:** 93 automated tests passing on `main`.
+- **Total Test Count:** 112 tests in `tests/` on `main` (93 pre-PR #104 baseline tests + 19 T-30 tests in `tests/test_duplicate_updates.py`), plus 14 spike tests in `spikes/inv-01-lookup-storage/test_investigation.py`.
 - **Test Execution Command:**
   ```bash
   python -m unittest discover -s tests -t .
@@ -76,6 +76,7 @@ All software verification runs automatically in GitHub Actions CI on Python 3.12
   - `tests/test_day.py` & `tests/test_day_contract.py`: America/Chicago calendar calculations, midnight cutoff, daylight saving transitions.
   - `tests/test_store.py`: SQLite user registration, entry insertion, user data separation, UTC timestamp sorting.
   - `tests/test_log_food.py`: End-to-end core use case integration, running totals, default serving messages.
+  - `tests/test_duplicate_updates.py`: Duplicate `update_id` protection across store, router, and webhook boundaries (19 tests, merged in PR #104).
   - `tests/test_router.py`: Bot routing, start command, food logging, crash protection, and error recovery.
   - `tests/test_telegram_adapter.py`: Telegram API client configuration and network message sending.
   - `tests/test_web.py`: Webhook endpoint handling and secret token verification.
@@ -105,19 +106,19 @@ The Assignment 6 final release package brings together deliverables across all f
 
 | Deliverable / Artifact | Path | Owner | Status for Final Release |
 |---|---|---|---|
-| **Final Release Notes** | `docs/release/final-release-notes.md` | Khumoyun | **This PR** (complete) |
-| **Known Limitations & Deferred Scope** | `docs/release/known-limitations.md` | Khumoyun | **This PR** (complete) |
-| **Operations Runbook** | `docs/operations/runbook.md` | Khumoyun | **This PR** (complete) |
-| **Duplicate Update Protection (T-30)** | `src/adapters/store.py`, `src/bot/router.py` | Adiya | In **PR #104** (pending final merge review; deferred if unmerged at freeze) |
-| **Cycle 1 Postmortem** | `docs/operations/postmortem-cycle1.md` | Bazid | In **PR #105** (pending review updates) |
-| **Changed Files Since A5** | `docs/release/changed-files-since-a5.md` | Bazid | Assigned for A6 freeze |
-| **Demo Script & Verification** | `docs/release/demo-script.md` | Victoria | In **PR #106** (93 tests passing on `main`) |
-| **Presentation Index** | `docs/release/presentation-index.md` | Victoria | In **PR #106** (team presentation roadmap) |
-| **Release Tag & Package** | Tag `a6-final-release`, release archive | Victoria | Authored at freeze after all PRs merge |
-| **Final Test & CI Evidence** | `docs/testing/final-test-evidence.md`, `ci-evidence.md` | Mazen | In **PR #107** (updated with 93 tests passing on `main`) |
-| **Cycle 2 Maturity Summary** | `docs/release/cycle2-maturity-summary.md` | Mazen | In **PR #107** (Cycle 2 architectural roadmap) |
-| **Security Checklist** | `docs/security/security-checklist.md` | Sohail | Assigned for A6 (Mazen reviewing) |
-| **Defect Summary** | `docs/quality/defect-summary.md` | Sohail | Assigned for A6 (Mazen reviewing) |
+| **Final Release Notes** | `docs/release/final-release-notes.md` | Khumoyun | **Merged** on `main` (PR #108; updated in this PR for T-30 merge status) |
+| **Known Limitations & Deferred Scope** | `docs/release/known-limitations.md` | Khumoyun | **Merged** on `main` (PR #108; updated in this PR) |
+| **Operations Runbook** | `docs/operations/runbook.md` | Khumoyun | **Merged** on `main` (PR #108) |
+| **Duplicate Update Protection (T-30)** | `src/adapters/store.py`, `src/bot/router.py`, `tests/test_duplicate_updates.py` | Adiya | **Merged** on `main` (PR #104, `6854497`) |
+| **Cycle 1 Postmortem** | `docs/operations/postmortem-cycle1.md` | Bazid | **Merged** on `main` (PR #105, `c3e9c02`) |
+| **Changed Files Since A5** | `docs/release/changed-files-since-a5.md` | Bazid | Not on `main` yet (assigned for A6 freeze) |
+| **Demo Script & Verification** | `docs/release/demo-script.md` | Victoria | **Merged** on `main` (PR #106, `90e4cc2`) |
+| **Presentation Index** | `docs/release/presentation-index.md` | Victoria | **Merged** on `main` (PR #106, `90e4cc2`) |
+| **Release Tag & Package** | Tag `a6-final-release`, release archive | Victoria | To be created at freeze |
+| **Final Test & CI Evidence** | `docs/testing/final-test-evidence.md`, `ci-evidence.md` | Mazen | **Merged** on `main` (PR #107, `a4d62a7`) |
+| **Cycle 2 Maturity Summary** | `docs/release/cycle2-maturity-summary.md` | Mazen | **Merged** on `main` (PR #107, `a4d62a7`) |
+| **Security Checklist** | `docs/security/security-checklist.md` | Sohail | **Merged** on `main` (PR #110, `3aef395`) |
+| **Defect Summary** | `docs/quality/defect-summary.md` | Sohail | **Merged** on `main` (PR #110, `3aef395`) |
 
 ---
 
